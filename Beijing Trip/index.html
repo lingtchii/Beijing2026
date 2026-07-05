@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>First Time in Beijing — Trip Planner</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Karla:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --paper:#F4EEDF;
+    --paper-alt:#ECE3CC;
+    --ink:#2A241D;
+    --ink-soft:#5B4F3F;
+    --vermillion:#A3312A;
+    --vermillion-dark:#7C231D;
+    --gold:#B8933F;
+    --gold-soft:#D9C48C;
+    --jade:#3F6355;
+    --jade-soft:#DCE7DF;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background-color:var(--paper);
+    color:var(--ink);
+    font-family:'Karla', sans-serif;
+    background-image:
+      radial-gradient(circle at 15% 8%, rgba(163,49,42,0.07), transparent 40%),
+      radial-gradient(circle at 85% 0%, rgba(184,147,63,0.10), transparent 45%),
+      radial-gradient(circle at 50% 100%, rgba(63,99,85,0.06), transparent 50%);
+  }
+  .font-display{ font-family:'Fraunces', serif; }
+  .font-cn{ font-family:'Noto Serif SC', serif; }
+  .tight{ letter-spacing:-0.03em; }
+
+  .grain::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events:none;
+    mix-blend-mode:multiply;
+  }
+
+  .seal{
+    box-shadow: 0 2px 0 rgba(163,49,42,0.4) inset;
+  }
+
+  .card-lift{
+    box-shadow:
+      0 1px 2px rgba(42,36,29,0.06),
+      0 8px 20px -6px rgba(122,35,29,0.16),
+      0 20px 40px -20px rgba(42,36,29,0.25);
+    transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s cubic-bezier(.22,1,.36,1);
+  }
+  .card-lift:hover{
+    transform: translateY(-4px);
+    box-shadow:
+      0 2px 4px rgba(42,36,29,0.08),
+      0 14px 28px -8px rgba(122,35,29,0.22),
+      0 28px 54px -18px rgba(42,36,29,0.3);
+  }
+
+  .divider-cloud{
+    height:14px;
+    background-image: radial-gradient(circle, var(--gold-soft) 1.5px, transparent 1.6px);
+    background-size: 14px 14px;
+    opacity:0.6;
+  }
+
+  .tab-btn{
+    transition: color .25s ease, background-color .25s ease, transform .2s ease;
+  }
+  .tab-btn[data-active="true"]{
+    background-color: var(--vermillion);
+    color: var(--paper);
+    box-shadow: 0 8px 18px -6px rgba(122,35,29,0.45);
+  }
+  .tab-btn:not([data-active="true"]):hover{
+    background-color: rgba(163,49,42,0.08);
+    transform: translateY(-1px);
+  }
+  .tab-btn:focus-visible{
+    outline: 2px solid var(--vermillion-dark);
+    outline-offset: 2px;
+  }
+
+  .day-rail{
+    background: linear-gradient(to bottom, var(--gold-soft), var(--gold) 30%, var(--gold) 70%, var(--gold-soft));
+  }
+  .day-dot{
+    box-shadow: 0 0 0 4px var(--paper), 0 0 0 5px var(--gold);
+  }
+
+  .reveal{
+    opacity:0;
+    transform: translateY(16px);
+    animation: rise .7s cubic-bezier(.22,1,.36,1) forwards;
+  }
+  @keyframes rise{ to{ opacity:1; transform:translateY(0);} }
+
+  .badge{
+    font-family:'Karla',sans-serif;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    font-size:0.68rem;
+    font-weight:700;
+  }
+
+  a.nav-link{ position:relative; }
+  a.nav-link::after{
+    content:"";
+    position:absolute; left:0; bottom:-4px;
+    width:0; height:1.5px;
+    background:var(--vermillion);
+    transition: width .3s cubic-bezier(.22,1,.36,1);
+  }
+  a.nav-link:hover::after{ width:100%; }
+
+  ::selection{ background: var(--gold-soft); color: var(--vermillion-dark); }
+
+  .stamp{
+    border: 2.5px solid var(--vermillion);
+    color: var(--vermillion);
+    box-shadow: 0 0 0 5px rgba(163,49,42,0.08);
+  }
+
+  table.fare-table td, table.fare-table th{
+    border-bottom: 1px solid rgba(184,147,63,0.35);
+  }
+  table.fare-table tr:last-child td{ border-bottom:none; }
+
+  .btn-primary{
+    background: var(--vermillion);
+    color: var(--paper);
+    transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease;
+    box-shadow: 0 8px 20px -8px rgba(122,35,29,0.55);
+  }
+  .btn-primary:hover{ background: var(--vermillion-dark); transform: translateY(-2px); }
+  .btn-primary:active{ transform: translateY(0px) scale(0.98); }
+  .btn-primary:focus-visible{ outline: 2px solid var(--gold); outline-offset:2px; }
+
+  .wiki-photo{ position:relative; overflow:hidden; }
+  .wiki-photo img{
+    position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+    opacity:0; transition:opacity .6s ease;
+  }
+  .wiki-photo.loaded img{ opacity:1; }
+  .wiki-photo .fallback-char{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    transition:opacity .6s ease;
+  }
+  .wiki-photo.loaded .fallback-char{ opacity:0; }
+
+  .maps-link{
+    display:inline-flex; align-items:center; gap:4px;
+    font-size:12px; font-weight:700; letter-spacing:.02em;
+    color:var(--jade);
+    transition: color .2s ease, transform .2s ease;
+  }
+  .maps-link:hover{ color:var(--vermillion); transform: translateX(2px); }
+  .maps-link:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+
+  .cn-tag{ font-family:'Noto Serif SC', serif; }
+</style>
+</head>
+<body class="antialiased">
+
+<!-- NAV -->
+<header class="sticky top-0 z-40 backdrop-blur-md bg-[var(--paper)]/85 border-b" style="border-color: rgba(184,147,63,0.35);">
+  <div class="max-w-6xl mx-auto px-5 md:px-8 py-3.5 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <span class="font-cn text-lg" style="color:var(--vermillion);">京</span>
+      <span class="font-display font-semibold tracking-tight text-[15px] md:text-base" style="color:var(--ink);">First Time in Beijing</span>
+    </div>
+    <nav class="hidden md:flex items-center gap-7 text-[13.5px] font-medium" style="color:var(--ink-soft);">
+      <a href="#hotel" class="nav-link">Hotel</a>
+      <a href="#places" class="nav-link">Places</a>
+      <a href="#itinerary" class="nav-link">Itinerary</a>
+      <a href="#food" class="nav-link">Food</a>
+      <a href="#nature" class="nav-link">Nature Escapes</a>
+      <a href="#fares" class="nav-link">Cab Fares</a>
+      <a href="#tips" class="nav-link">Tips</a>
+    </nav>
+    <span class="badge px-3 py-1.5 rounded-full" style="background:var(--jade-soft); color:var(--jade);">27 Oct 2026</span>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="relative overflow-hidden">
+  <div class="max-w-6xl mx-auto px-5 md:px-8 pt-14 md:pt-20 pb-16 md:pb-24 relative">
+    <div class="absolute right-2 top-6 md:right-10 md:top-10 w-24 h-24 md:w-32 md:h-32 rounded-full stamp flex items-center justify-center rotate-[8deg] reveal" style="animation-delay:.35s;">
+      <span class="font-cn text-3xl md:text-4xl leading-none text-center">初<br/>访</span>
+    </div>
+
+    <p class="badge reveal" style="color:var(--vermillion); animation-delay:0s;">Beijing &middot; First-Time Visitor &middot; Autumn 2026</p>
+    <h1 class="font-display tight text-[2.8rem] leading-[1.02] md:text-7xl font-semibold mt-3 max-w-2xl reveal" style="animation-delay:.08s; color:var(--ink);">
+      Two ways to<br/><span style="color:var(--vermillion);">see Beijing.</span>
+    </h1>
+    <p class="mt-5 max-w-xl text-[15.5px] md:text-base leading-[1.7] reveal" style="color:var(--ink-soft); animation-delay:.18s;">
+      A 6-day and a 7-day itinerary, both built around one hotel in Wangfujing so you never repack.
+      Palace halls, hutong alleys, the best Peking duck in the city, and two train rides out to the mountains and river canyons beyond.
+    </p>
+
+    <div class="mt-8 flex flex-wrap gap-3 reveal" style="animation-delay:.28s;">
+      <div class="px-4 py-2 rounded-lg bg-white/60 border text-[13px] font-medium" style="border-color:rgba(184,147,63,0.4); color:var(--ink-soft);">
+        🛬 Arrive Tue 27 Oct
+      </div>
+      <div class="px-4 py-2 rounded-lg bg-white/60 border text-[13px] font-medium" style="border-color:rgba(184,147,63,0.4); color:var(--ink-soft);">
+        🌤️ 8–19°C, crisp &amp; clear
+      </div>
+      <div class="px-4 py-2 rounded-lg bg-white/60 border text-[13px] font-medium" style="border-color:rgba(184,147,63,0.4); color:var(--ink-soft);">
+        🚕 All transfers by Didi
+      </div>
+      <div class="px-4 py-2 rounded-lg bg-white/60 border text-[13px] font-medium" style="border-color:rgba(184,147,63,0.4); color:var(--ink-soft);">
+        🏨 One hotel, whole trip
+      </div>
+    </div>
+  </div>
+  <div class="divider-cloud"></div>
+</section>
+
+<!-- HOTEL -->
+<section id="hotel" class="max-w-6xl mx-auto px-5 md:px-8 py-16 md:py-20">
+  <div class="flex items-end justify-between flex-wrap gap-4 mb-8">
+    <div>
+      <p class="badge" style="color:var(--jade);">Your Base Camp</p>
+      <h2 class="font-display tight text-3xl md:text-4xl font-semibold mt-2" style="color:var(--ink);">Stay once, reach everything.</h2>
+    </div>
+    <p class="max-w-md text-[14px] leading-relaxed" style="color:var(--ink-soft);">
+      Wangfujing sits between the Forbidden City and the northern high-speed rail stations — the most central base for a trip that mixes palace sightseeing, hutong food crawls, and out-of-town rail trips.
+    </p>
+  </div>
+
+  <div class="grid md:grid-cols-5 gap-6">
+    <div class="md:col-span-3 rounded-2xl bg-white/70 card-lift relative overflow-hidden" style="border:1px solid rgba(184,147,63,0.3);">
+      <div class="wiki-photo aspect-[16/9]" data-wiki="Waldorf Astoria Beijing" style="background:linear-gradient(135deg, var(--gold-soft), var(--jade-soft));">
+        <img alt="Waldorf Astoria Beijing" />
+        <span class="fallback-char cn-tag text-5xl" style="color:var(--ink-soft);">华</span>
+      </div>
+      <div class="p-7 md:p-8 relative">
+        <span class="badge px-2.5 py-1 rounded-full absolute top-6 right-6" style="background:var(--vermillion); color:var(--paper);">Recommended · 5-star</span>
+        <p class="badge" style="color:var(--gold);">Primary Pick</p>
+        <div class="flex items-baseline gap-2 flex-wrap mt-1.5">
+          <h3 class="font-display text-2xl md:text-[1.7rem] font-semibold" style="color:var(--ink);">Waldorf Astoria Beijing</h3>
+          <span class="cn-tag text-lg" style="color:var(--vermillion);">华尔道夫酒店</span>
+        </div>
+        <p class="text-[13.5px] mt-1" style="color:var(--ink-soft);">Jinyu Hutong, Wangfujing, Dongcheng District</p>
+        <p class="mt-4 text-[14.5px] leading-[1.7]" style="color:var(--ink-soft);">
+          Built along a historic hutong two minutes' walk from Wangfujing's pedestrian and snack streets. Restored courtyard architecture, indoor pool and spa, and a 10-minute Didi to Tiananmen / the Forbidden City. From roughly <strong>$300–350/night (¥2,100–2,500)</strong>.
+        </p>
+        <div class="mt-5 grid grid-cols-2 gap-x-4 gap-y-2 text-[13px]" style="color:var(--ink-soft);">
+          <div>🚶 5 min — Wangfujing Snack St.</div>
+          <div>🚕 10 min — Forbidden City</div>
+          <div>🚕 15 min — Ghost Street</div>
+          <div>🚕 8 min — Nanluoguxiang / Houhai</div>
+        </div>
+        <a class="maps-link mt-5" href="https://www.google.com/maps/search/?api=1&query=Waldorf%20Astoria%20Beijing" target="_blank" rel="noopener">📍 Open in Google Maps</a>
+      </div>
+    </div>
+
+    <div class="md:col-span-2 rounded-2xl bg-white/50 card-lift relative overflow-hidden" style="border:1px solid rgba(184,147,63,0.3);">
+      <div class="wiki-photo aspect-[16/9]" data-wiki="Hilton Beijing Wangfujing" style="background:linear-gradient(135deg, var(--jade-soft), var(--gold-soft));">
+        <img alt="Hilton Beijing Wangfujing" />
+        <span class="fallback-char cn-tag text-5xl" style="color:var(--ink-soft);">希</span>
+      </div>
+      <div class="p-7 md:p-8 relative">
+        <span class="badge px-2.5 py-1 rounded-full absolute top-6 right-6" style="background:var(--jade); color:var(--paper);">4-star</span>
+        <p class="badge" style="color:var(--gold);">Budget-Friendlier Alternative</p>
+        <div class="flex items-baseline gap-2 flex-wrap mt-1.5">
+          <h3 class="font-display text-xl font-semibold" style="color:var(--ink);">Hilton Beijing Wangfujing</h3>
+          <span class="cn-tag text-base" style="color:var(--vermillion);">希尔顿酒店</span>
+        </div>
+        <p class="text-[13.5px] mt-1" style="color:var(--ink-soft);">Wangfujing Street, Dongcheng District</p>
+        <p class="mt-4 text-[14px] leading-[1.7]" style="color:var(--ink-soft);">
+          A few hundred metres from the Waldorf, same walkable access to Wangfujing and the same Didi distances to everything below — at a noticeably lower nightly rate.
+        </p>
+        <a class="maps-link mt-5" href="https://www.google.com/maps/search/?api=1&query=Hilton%20Beijing%20Wangfujing" target="_blank" rel="noopener">📍 Open in Google Maps</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="max-w-6xl mx-auto px-5 md:px-8"><div class="divider-cloud"></div></div>
+
+<!-- PLACES OF INTEREST -->
+<section id="places" class="max-w-6xl mx-auto px-5 md:px-8 py-16 md:py-20">
+  <p class="badge" style="color:var(--jade);">The Sights</p>
+  <h2 class="font-display tight text-3xl md:text-4xl font-semibold mt-2" style="color:var(--ink);">Places of interest.</h2>
+  <p class="mt-3 max-w-xl text-[14.5px] leading-relaxed" style="color:var(--ink-soft);">
+    Every sight from both itineraries, with its Chinese name and a map link — a quick-reference gallery you can scroll back to.
+  </p>
+
+  <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-5 mt-8" id="places-grid">
+
+    <div class="rounded-2xl overflow-hidden bg-white/70 card-lift" style="border:1px solid rgba(184,147,63,0.3);">
+      <div class="wiki-photo aspect-[4/3]" data-wiki="Forbidden City" style="background:linear-gradient(135deg, var(--gold-soft), var(--jade-soft));">
+        <img alt="Forbidden City" />
+        <span class="fallback-char cn-tag text-4xl" style="color:var(--ink-soft);">故宫</span>
+      </div>
+      <div class="p-5">
+        <div class="flex items-baseline justify-between gap-2">
+          <h3 class="font-display text-lg font-semibold" style="color:var(--ink);">Forbidden City</h3>
+          <span class="cn-tag text-base" style="color:var(--vermillion);">故宫</span>
+        </div>
+        <p class="text-[13px] mt-2 leading-relaxed" style="color:var(--ink-soft);">Ming and Qing imperial palace. Book entry exactly 10 days ahead.</p>
+        <a class="maps-link mt-3" href="https://www.google.com/maps/search/?api=1&query=Forbidden%20City%2C%20Beijing" target="_blank" rel="noopener">📍 Open in Google Maps</a>
+      </div>
+    </div>
+
+    <div class="rounded-2xl overflow-hidden bg-white/70 card-lift" style="border:1px solid rgba(184,147,63,0.3);">
+      <div class="wiki-photo aspect-[4/3]" data-wiki="Tiananmen Square" style="background:linear-gradient(135deg, var(--gold-soft), var(--jade-soft));">
+        <img alt="Tiananmen Square" />
+        <span class="fallback-char cn-tag text-4xl" style="color:var(--ink-soft);">天安门</span>
+      </div>
+      <div class="p-5">
+        <div class="flex items-baseline justify-between gap-2">
+          <h3 class="font-display text-lg font-semibold" style="color:var(--ink);">Tiananmen Square</h3>
+          <span class="cn-tag text-base" style="color:var(--vermillion);">天安门广场</span>
+        </div>
+        <p class="text-[13px] mt-2 leading-relaxed" style="color:var(--ink-soft);">The city's symbolic centre, beside the Forbidden City's south gate.</p>
+        <a class="maps-link mt-3" href="https://www.google.com/maps/search/?api=1&query=Tiananmen%20Square%2C%20Beijing" target="_blank" rel="noopener">📍 Open in Google Maps</a>
+      </div>
+    </div>
+
+    <div class="rounded-2xl overflow-hidden bg-white/70 card-lift" style="border:1px solid rgba(184,147,63,0.3);">
+      <div class="wiki-photo aspect-[4/3]" data-wiki="National Museum of China" style="background:linear-gradient(135deg, var(--gold-soft), var(--jade-soft));">
+        <img alt="National Museum of China" />
+        <span class="fallback-char cn-tag text-3xl" style="color:var(--ink-soft);">国博</span>
+      </div>
+      <div class="p-5">
+        <div class="flex items-baseline justify-between gap-2">
+          <h3 class="font-display text-lg font-semibold" style="color:var(--ink);">National Museum of China</h3>
+          <span class="cn-tag text-base" style="color:var(--vermillion);">中国国家博物馆</span>
+        </div>
+        <p class="text-[13px] mt-2 leading-relaxed" style="color:var(--ink-soft);">East side of Tiananmen Square — Chinese history from the Bronze Age on.</p>
+        <a class="maps-link mt-3" href="https://www.google.com/maps/search/?api=1&query=National%20Museum%20of%20China%2C%20Beijing" target="_blank" rel="noopener">📍 Open in Google Maps</a>
+      </div>
+    </div>
+
+    <div class="rounded-2xl overflow-hidden bg-white/70 card-lift" style="border:1px solid rgba(184,147,63,0.3);">
+      <div class="wiki-photo aspect-[4/3]" data-wiki="Jingshan Park" style="background:linear-gradient(135deg, var(--gold-soft), var(--jade-soft));">
+        <img alt="Jingshan Park" />
+        <span class="fallback-char cn-tag text-4xl" style="color:var(--ink-soft);">景山</span>
+      </div>
+      <div class="p-5">
+        <div class="flex items-baseline justify-between gap-2">
+          <h3 class="font-display text-lg font-semibold" style="color:var(--ink);">Jingshan Park</h3>
+          <span class="cn-tag text-base" style="color:var(--vermillion);">景山公园</span>
+        </div>
+        <p class="text-[13px] mt-2 leading-relaxed" style="color:var(--ink-soft);">Climb the central pavilion for a panoramic sunset view over the palace roofs.</p>
+        <a class="maps-link mt-3" href="https://www.google.com/maps/search/?api=1&query=Jingshan%20Park%2C%20Beijing" target="_blank" rel="noopener">📍 Open in Google Maps</a>
+      </div>
+    </div>
+
+    <div class="rounded-2xl overflow-hidden bg-white/70 card-lift" style="border:1px solid rgba(184,147,63,0.3);">
+      <div class="wiki-photo aspect-[4/3]" data-wiki="Temple of Heaven" style="background:linear-gradient(135deg, var(--gold-soft), var(--jade-soft));">
+        <img alt="Temple of Heaven" />
+        <span class="fallback-char cn-tag text-4xl" style="color:var(--ink-soft);">天坛</span>
+      </div>
+      <div class="p-5">
+        <div class="flex items-baseline justify-between gap-2">
+          <h3 class="font-display text-lg font-semibold" style="color:var(--ink);">Temple of Heaven</h3>
+          <span class="cn-tag text-base" style="color:var(--vermillion);">天坛</span>
+        </div>
+        <p class="text-[13px] mt-2 leading-relaxed" style="color:var(--ink-soft);">Echo Wall and the Circular Mound Altar, set in a huge tree-filled park.</p>
+        <a class="maps-link mt-3" href="https://www.google.com/maps/search/?api=1&query=Temple%20of%20Heaven%2C%20Beijing" target="_blank" rel="noopener">📍 Open in Google Maps</a>
+      </div>
+    </div>
+
+    <div class="rounded-2xl overflow-hidden bg-white/70 card-lift" style="border:1px solid rgba(184,147,63,0.3);">
+      <div class="wiki-photo aspect-[4/3]" data-wiki="Nanluoguxiang" style="background:linear-gradient(135deg, var(--gold-soft), var(--jade-soft));">
+        <img alt="Nanluoguxiang" />
+        <span class="fallback-char cn-tag text-3xl" style="color:var(--ink-soft);">南锣</span>
+      </div>
+      <div class="p-5">
+        <div class="flex items-baseline justify-between gap-2">
+          <h3 class="font-display text-lg font-semibold" style="color:var(--ink);">Nanluoguxiang</h3>
+          <span class="cn-tag text-base" style="color:var(--vermillion);">南锣鼓巷</span>
+        </div>
+        <p class="text-[13px] mt-2 leading-relaxed" style="color:var(--ink-soft);">A restored hutong lane of boutique shops and cafés, wonderful for wandering.</p>
+        <a class="maps-link mt-3" href="https://www.google.com/maps/search/?api=1&query=Nanluoguxiang%2C%20Beijing" target="_blank" rel="noopener">📍 Open in Google Maps</a>
+      </div>
+    </div>
+
+    <div class="rounded-2xl overflow-hidden bg-white/70 card-lift" style="border:1px solid rgba(184,147,63,0.3);">
+      <div class="wiki-photo aspect-[4/3]" data-wiki="Shichahai" style="background:linear-gradient(135deg, var(--gold-soft), var(--jade-soft));">
+        <img alt="Houhai / Shichahai" />
+        <span class="fallback-char cn-tag text-4xl" style="color:var(--ink-soft);">后海</span>
+      </div>
+      <div class="p-5">
+        <div class="flex items-baseline justify-between gap-2">
+          <h3 class="font-display text-lg font-semibold" style="color:var(--ink);">Houhai / Shichahai</h3>
+          <span class="cn-tag text-base" style="color:var(--vermillion);">后海 · 什刹海</span>
+        </div>
+        <p class="text-[13px] mt-2 leading-relaxed" style="color:var(--ink-soft);">Lakeside hutongs — a rickshaw or bike loop, bars in the evening.</p>
+        <a class="maps-link mt-3" href="https://www.google.com/maps/search/?api=1&query=Houhai%20Lake%2C%20Beijing" target="_blank" rel="noopener">📍 Open in Google Maps</a>
+      </div>
+    </div>
+
+    <div class="rounded-2xl overflow-hidden bg-white/70 card-lift" style="border:1px solid rgba(184,147,63,0.3);">
+      <div class="wiki-photo aspect-[4/3]" data-wiki="Drum Tower, Beijing" style="background:linear-gradient(135deg, var(--gold-soft), var(--jade-soft));">
+        <img alt="Drum & Bell Tower" />
+        <span class="fallback-char cn-tag text-4xl" style="color:var(--ink-soft);">鼓楼</span>
+      </div>
+      <div class="p-5">
+        <div class="flex items-baseline justify-between gap-2">
+          <h3 class="font-display text-lg font-semibold" style="color:var(--ink);">Drum &amp; Bell Tower</h3>
+          <span class="cn-tag text-base" style="color:var(--vermillion);">鼓楼 · 钟楼</span>
+        </div>
+        <p class="text-[13px] mt-2 leading-relaxed" style="color:var(--ink-soft);">Two towering Yuan-era timekeeping halls at the top of Nanluoguxiang.</p>
+        <a class="maps-link mt-3" href="https://www.google.com/maps/search/?api=1&query=Drum%20Tower%20and%20Bell%20Tower%2C%20Beijing" target="_blank" rel="noopener">📍 Open in Google Maps</a>
+      </div>
+    </div>
+
+    <div class="rounded-2xl overflow-hidden bg-white/70 card-lift" style="border:1px solid rgba(184,147,63,0.3);">
+      <div class="wiki-photo aspect-[4/3]" data-wiki="Summer Palace" style="background:linear-gradient(135deg, var(--gold-soft), var(--jade-soft));">
+        <img alt="Summer Palace" />
+        <span class="fallback-char cn-tag text-4xl" style="color:var(--ink-soft);">颐和园</span>
+      </div>
+      <div class="p-5">
+        <div class="flex items-baseline justify-between gap-2">
+          <h3 class="font-display text-lg font-semibold" style="color:var(--ink);">Summer Palace</h3>
+          <span class="cn-tag text-base" style="color:var(--vermillion);">颐和园</span>
+        </div>
+        <p class="text-[13px] mt-2 leading-relaxed" style="color:var(--ink-soft);">Kunming Lake, the Long Corridor, and Longevity Hill.</p>
+        <a class="maps-link mt-3" href="https://www.google.com/maps/search/?api=1&query=Summer%20Palace%2C%20Beijing" target="_blank" rel="noopener">📍 Open in Google Maps</a>
+      </div>
+    </div>
+
+    <div class="rounded-2xl overflow-hidden bg-white/70 card-lift" style="border:1px solid rgba(184,147,63,0.3);">
+      <div class="wiki-photo aspect-[4/3]" data-wiki="Old Summer Palace" style="background:linear-gradient(135deg, var(--gold-soft), var(--jade-soft));">
+        <img alt="Old Summer Palace" />
+        <span class="fallback-char cn-tag text-4xl" style="color:var(--ink-soft);">圆明园</span>
+      </div>
+      <div class="p-5">
+        <div class="flex items-baseline justify-between gap-2">
+          <h3 class="font-display text-lg font-semibold" style="color:var(--ink);">Old Summer Palace</h3>
+          <span class="cn-tag text-base" style="color:var(--vermillion);">圆明园</span>
+        </div>
+        <p class="text-[13px] mt-2 leading-relaxed" style="color:var(--ink-soft);">Ruined European-style palace grounds, right beside the Summer Palace.</p>
+        <a class="maps-link mt-3" href="https://www.google.com/maps/search/?api=1&query=Old%20Summer%20Palace%20Yuanmingyuan%2C%20Beijing" target="_blank" rel="noopener">📍 Open in Google Maps</a>
+      </div>
+    </div>
+
+    <div class="rounded-2xl overflow-hidden bg-white/70 card-lift" style="border:1px solid rgba(184,147,63,0.3);">
+      <div class="wiki-photo aspect-[4/3]" data-wiki="Yonghe Temple" style="background:linear-gradient(135deg, var(--gold-soft), var(--jade-soft));">
+        <img alt="Lama Temple" />
+        <span class="fallback-char cn-tag text-4xl" style="color:var(--ink-soft);">雍和宫</span>
+      </div>
+      <div class="p-5">
+        <div class="flex items-baseline justify-between gap-2">
+          <h3 class="font-display text-lg font-semibold" style="color:var(--ink);">Lama Temple</h3>
+          <span class="cn-tag text-base" style="color:var(--vermillion);">雍和宫</span>
+        </div>
+        <p class="text-[13px] mt-2 leading-relaxed" style="color:var(--ink-soft);">The largest Tibetan Buddhist temple outside Tibet, incense-filled halls.</p>
+        <a class="maps-link mt-3" href="https://www.google.com/maps/search/?api=1&query=Lama%20Temple%20Yonghegong%2C%20Beijing" target="_blank" rel="noopener">📍 Open in Google Maps</a>
+      </div>
+    </div>
+
+    <div class="rounded-2xl overflow-hidden bg-white/70 card-lift" style="border:1px solid rgba(184,147,63,0.3);">
+      <div class="wiki-photo aspect-[4/3]" data-wiki="Beijing Confucius Temple" style="background:linear-gradient(135deg, var(--gold-soft), var(--jade-soft));">
+        <img alt="Confucius Temple & Guozijian" />
+        <span class="fallback-char cn-tag text-3xl" style="color:var(--ink-soft);">孔庙</span>
+      </div>
+      <div class="p-5">
+        <div class="flex items-baseline justify-between gap-2">
+          <h3 class="font-display text-lg font-semibold" style="color:var(--ink);">Confucius Temple &amp; Guozijian</h3>
+          <span class="cn-tag text-base" style="color:var(--vermillion);">孔庙 · 国子监</span>
+        </div>
+        <p class="text-[13px] mt-2 leading-relaxed" style="color:var(--ink-soft);">Quiet imperial college next to the Lama Temple — few tourists.</p>
+        <a class="maps-link mt-3" href="https://www.google.com/maps/search/?api=1&query=Confucius%20Temple%20and%20Guozijian%2C%20Beijing" target="_blank" rel="noopener">📍 Open in Google Maps</a>
+      </div>
+    </div>
+
+    <div class="rounded-2xl overflow-hidden bg-white/70 card-lift" style="border:1px solid rgba(184,147,63,0.3);">
+      <div class="wiki-photo aspect-[4/3]" data-wiki="798 Art Zone" style="background:linear-gradient(135deg, var(--gold-soft), var(--jade-soft));">
+        <img alt="798 Art District" />
+        <span class="fallback-char cn-tag text-4xl" style="color:var(--ink-soft);">798</span>
+      </div>
+      <div class="p-5">
+        <div class="flex items-baseline justify-between gap-2">
+          <h3 class="font-display text-lg font-semibold" style="color:var(--ink);">798 Art District</h3>
+          <span class="cn-tag text-base" style="color:var(--vermillion);">798艺术区</span>
+        </div>
+        <p class="text-[13px] mt-2 leading-relaxed" style="color:var(--ink-soft);">Contemporary galleries in a converted Bauhaus-era factory complex.</p>
+        <a class="maps-link mt-3" href="https://www.google.com/maps/search/?api=1&query=798%20Art%20District%2C%20Beijing" target="_blank" rel="noopener">📍 Open in Google Maps</a>
+      </div>
+    </div>
+
+    <div class="rounded-2xl overflow-hidden bg-white/70 card-lift" style="border:1px solid rgba(184,147,63,0.3);">
+      <div class="wiki-photo aspect-[4/3]" data-wiki="Panjiayuan Market" style="background:linear-gradient(135deg, var(--gold-soft), var(--jade-soft));">
+        <img alt="Panjiayuan Antique Market" />
+        <span class="fallback-char cn-tag text-3xl" style="color:var(--ink-soft);">潘家园</span>
+      </div>
+      <div class="p-5">
+        <div class="flex items-baseline justify-between gap-2">
+          <h3 class="font-display text-lg font-semibold" style="color:var(--ink);">Panjiayuan Market</h3>
+          <span class="cn-tag text-base" style="color:var(--vermillion);">潘家园旧货市场</span>
+        </div>
+        <p class="text-[13px] mt-2 leading-relaxed" style="color:var(--ink-soft);">Antiques, curios and souvenirs — liveliest on weekends.</p>
+        <a class="maps-link mt-3" href="https://www.google.com/maps/search/?api=1&query=Panjiayuan%20Antique%20Market%2C%20Beijing" target="_blank" rel="noopener">📍 Open in Google Maps</a>
+      </div>
+    </div>
+
+    <div class="rounded-2xl overflow-hidden bg-white/70 card-lift" style="border:1px solid rgba(184,147,63,0.3);">
+      <div class="wiki-photo aspect-[4/3]" data-wiki="Wangfujing" style="background:linear-gradient(135deg, var(--gold-soft), var(--jade-soft));">
+        <img alt="Wangfujing Snack Street" />
+        <span class="fallback-char cn-tag text-3xl" style="color:var(--ink-soft);">王府井</span>
+      </div>
+      <div class="p-5">
+        <div class="flex items-baseline justify-between gap-2">
+          <h3 class="font-display text-lg font-semibold" style="color:var(--ink);">Wangfujing Snack Street</h3>
+          <span class="cn-tag text-base" style="color:var(--vermillion);">王府井小吃街</span>
+        </div>
+        <p class="text-[13px] mt-2 leading-relaxed" style="color:var(--ink-soft);">Two minutes from the hotel — skewers, jianbing, and adventurous street food.</p>
+        <a class="maps-link mt-3" href="https://www.google.com/maps/search/?api=1&query=Wangfujing%20Snack%20Street%2C%20Beijing" target="_blank" rel="noopener">📍 Open in Google Maps</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="max-w-6xl mx-auto px-5 md:px-8"><div class="divider-cloud"></div></div>
+
+<!-- ITINERARY -->
+<section id="itinerary" class="max-w-6xl mx-auto px-5 md:px-8 py-16 md:py-20">
+  <p class="badge" style="color:var(--jade);">Pick Your Pace</p>
+  <h2 class="font-display tight text-3xl md:text-4xl font-semibold mt-2" style="color:var(--ink);">6 days or 7 days.</h2>
+  <p class="mt-3 max-w-xl text-[14.5px] leading-relaxed" style="color:var(--ink-soft);">
+    Same hotel, same core sights. The 7-day version splits the Great Wall and Longqing Gorge into two calmer days instead of one long one, and adds a proper river-canyon day near the end.
+  </p>
+
+  <div class="mt-7 inline-flex rounded-full p-1 gap-1" style="background:rgba(184,147,63,0.15);" role="tablist">
+    <button class="tab-btn px-5 py-2 rounded-full text-sm font-semibold" data-tab="six" data-active="true" onclick="showItinerary('six')">6-Day Trip</button>
+    <button class="tab-btn px-5 py-2 rounded-full text-sm font-semibold" data-tab="seven" data-active="false" onclick="showItinerary('seven')">7-Day Trip</button>
+  </div>
+
+  <!-- 6 DAY -->
+  <div id="itin-six" class="mt-10 relative pl-8">
+    <div class="absolute left-[7px] top-2 bottom-2 w-[3px] day-rail rounded-full"></div>
+
+    <!-- Day 1 -->
+    <div class="relative pb-9">
+      <span class="absolute -left-8 top-1.5 w-3.5 h-3.5 rounded-full day-dot" style="background:var(--vermillion);"></span>
+      <div class="flex items-baseline gap-3 flex-wrap">
+        <span class="font-display text-lg font-semibold" style="color:var(--vermillion);">Day 1</span>
+        <span class="badge" style="color:var(--ink-soft);">Tue 27 Oct</span>
+        <h3 class="font-display text-xl font-semibold" style="color:var(--ink);">Arrival &amp; Wangfujing <span class="cn-tag text-base font-normal" style="color:var(--vermillion);">王府井</span></h3>
+      </div>
+      <div class="mt-3 grid md:grid-cols-3 gap-4">
+        <div class="rounded-xl bg-white/60 p-4 text-[13.5px] leading-relaxed card-lift" style="border:1px solid rgba(184,147,63,0.25); color:var(--ink-soft);">
+          <p class="font-semibold" style="color:var(--ink);">Afternoon</p>
+          Land at PEK, Didi to the Waldorf Astoria (~¥110–150, 45–60 min), check in and rest.
+        </div>
+        <div class="rounded-xl bg-white/60 p-4 text-[13.5px] leading-relaxed card-lift" style="border:1px solid rgba(184,147,63,0.25); color:var(--ink-soft);">
+          <p class="font-semibold" style="color:var(--ink);">Evening</p>
+          Walk Wangfujing Snack Street (2 min on foot) for an easy first dinner and a jet-lag-friendly early night.
+        </div>
+        <div class="rounded-xl p-4 text-[13.5px] leading-relaxed" style="background:var(--jade-soft); color:var(--jade);">
+          <p class="font-semibold">Tip</p>
+          Set up Didi and load your hotel address in Chinese before you land — signal at the airport can be patchy.
+        </div>
+      </div>
+    </div>
+
+    <!-- Day 2 -->
+    <div class="relative pb-9">
+      <span class="absolute -left-8 top-1.5 w-3.5 h-3.5 rounded-full day-dot" style="background:var(--vermillion);"></span>
+      <div class="flex items-baseline gap-3 flex-wrap">
+        <span class="font-display text-lg font-semibold" style="color:var(--vermillion);">Day 2</span>
+        <span class="badge" style="color:var(--ink-soft);">Wed 28 Oct</span>
+        <h3 class="font-display text-xl font-semibold" style="color:var(--ink);">Imperial Beijing</h3>
+      </div>
+      <div class="mt-3 grid md:grid-cols-3 gap-4">
+        <div class="rounded-xl bg-white/60 p-4 text-[13.5px] leading-relaxed card-lift" style="border:1px solid rgba(184,147,63,0.25); color:var(--ink-soft);">
+          <p class="font-semibold" style="color:var(--ink);">Morning</p>
+          Forbidden City (3–4 hrs) — book your timed entry on the official site exactly 10 days ahead with your passport number.
+        </div>
+        <div class="rounded-xl bg-white/60 p-4 text-[13.5px] leading-relaxed card-lift" style="border:1px solid rgba(184,147,63,0.25); color:var(--ink-soft);">
+          <p class="font-semibold" style="color:var(--ink);">Afternoon</p>
+          Tiananmen Square + National Museum of China, then Jingshan Park for the sunset view back over the palace roofs.
+        </div>
+        <div class="rounded-xl p-4 text-[13.5px] leading-relaxed" style="background:var(--vermillion); color:var(--paper);">
+          <p class="font-semibold">🦆 Dinner — Peking Duck</p>
+          Siji Minfu, Forbidden City East Gate branch. Didi ~¥15–20.
+        </div>
+      </div>
+    </div>
+
+    <!-- Day 3 -->
+    <div class="relative pb-9">
+      <span class="absolute -left-8 top-1.5 w-3.5 h-3.5 rounded-full day-dot" style="background:var(--jade);"></span>
+      <div class="flex items-baseline gap-3 flex-wrap">
+        <span class="font-display text-lg font-semibold" style="color:var(--vermillion);">Day 3</span>
+        <span class="badge" style="color:var(--ink-soft);">Thu 29 Oct</span>
+        <h3 class="font-display text-xl font-semibold" style="color:var(--ink);">Great Wall Day Trip <span class="cn-tag text-base font-normal" style="color:var(--vermillion);">长城</span></h3>
+        <span class="badge px-2 py-0.5 rounded-full" style="background:var(--jade-soft); color:var(--jade);">Mountains</span>
+      </div>
+      <div class="mt-3 grid md:grid-cols-3 gap-4">
+        <div class="rounded-xl bg-white/60 p-4 text-[13.5px] leading-relaxed card-lift" style="border:1px solid rgba(184,147,63,0.25); color:var(--ink-soft);">
+          <p class="font-semibold" style="color:var(--ink);">Morning</p>
+          Didi to Qinghe Railway Station (~¥65–90, 45 min), then a 19-min high-speed train to Badaling Great Wall Station.
+        </div>
+        <div class="rounded-xl bg-white/60 p-4 text-[13.5px] leading-relaxed card-lift" style="border:1px solid rgba(184,147,63,0.25); color:var(--ink-soft);">
+          <p class="font-semibold" style="color:var(--ink);">Afternoon</p>
+          Walk the Badaling wall (3–4 hrs) — autumn foliage on the surrounding ridgelines in late October. Train + Didi back to Wangfujing.
+        </div>
+        <div class="rounded-xl p-4 text-[13.5px] leading-relaxed" style="background:var(--vermillion); color:var(--paper);">
+          <p class="font-semibold">Dinner</p>
+          Ghost Street (Guijie) — hotpot &amp; spicy crayfish. Didi ~¥20–25.
+        </div>
+      </div>
+    </div>
+
+    <!-- Day 4 -->
+    <div class="relative pb-9">
+      <span class="absolute -left-8 top-1.5 w-3.5 h-3.5 rounded-full day-dot" style="background:var(--vermillion);"></span>
+      <div class="flex items-baseline gap-3 flex-wrap">
+        <span class="font-display text-lg font-semibold" style="color:var(--vermillion);">Day 4</span>
+        <span class="badge" style="color:var(--ink-soft);">Fri 30 Oct</span>
+        <h3 class="font-display text-xl font-semibold" style="color:var(--ink);">Hutongs &amp; Old Beijing <span class="cn-tag text-base font-normal" style="color:var(--vermillion);">胡同</span></h3>
+      </div>
+      <div class="mt-3 grid md:grid-cols-3 gap-4">
+        <div class="rounded-xl bg-white/60 p-4 text-[13.5px] leading-relaxed card-lift" style="border:1px solid rgba(184,147,63,0.25); color:var(--ink-soft);">
+          <p class="font-semibold" style="color:var(--ink);">Morning</p>
+          Temple of Heaven — Echo Wall and the Circular Mound Altar. Didi ~¥20–25.
+        </div>
+        <div class="rounded-xl bg-white/60 p-4 text-[13.5px] leading-relaxed card-lift" style="border:1px solid rgba(184,147,63,0.25); color:var(--ink-soft);">
+          <p class="font-semibold" style="color:var(--ink);">Afternoon</p>
+          Nanluoguxiang, a rickshaw or bike loop round Houhai/Shichahai, then Drum &amp; Bell Tower.
+        </div>
+        <div class="rounded-xl p-4 text-[13.5px] leading-relaxed" style="background:var(--vermillion); color:var(--paper);">
+          <p class="font-semibold">🦆 Dinner — Peking Duck</p>
+          Da Dong (modern, crispiest skin) — Wangfujing branch, no Didi needed.
+        </div>
+      </div>
+    </div>
+
+    <!-- Day 5 -->
+    <div class="relative pb-9">
+      <span class="absolute -left-8 top-1.5 w-3.5 h-3.5 rounded-full day-dot" style="background:var(--vermillion);"></span>
+      <div class="flex items-baseline gap-3 flex-wrap">
+        <span class="font-display text-lg font-semibold" style="color:var(--vermillion);">Day 5</span>
+        <span class="badge" style="color:var(--ink-soft);">Sat 31 Oct</span>
+        <h3 class="font-display text-xl font-semibold" style="color:var(--ink);">Summer Palace &amp; Lama Temple <span class="cn-tag text-base font-normal" style="color:var(--vermillion);">颐和园 · 雍和宫</span></h3>
+      </div>
+      <div class="mt-3 grid md:grid-cols-3 gap-4">
+        <div class="rounded-xl bg-white/60 p-4 text-[13.5px] leading-relaxed card-lift" style="border:1px solid rgba(184,147,63,0.25); color:var(--ink-soft);">
+          <p class="font-semibold" style="color:var(--ink);">Morning</p>
+          Summer Palace — Kunming Lake, Long Corridor, Longevity Hill. Didi ~¥60–85.
+        </div>
+        <div class="rounded-xl bg-white/60 p-4 text-[13.5px] leading-relaxed card-lift" style="border:1px solid rgba(184,147,63,0.25); color:var(--ink-soft);">
+          <p class="font-semibold" style="color:var(--ink);">Afternoon</p>
+          Old Summer Palace ruins next door, then Lama Temple (Yonghegong) and the quiet Confucius Temple beside it on the way back.
+        </div>
+        <div class="rounded-xl p-4 text-[13.5px] leading-relaxed" style="background:var(--jade-soft); color:var(--jade);">
+          <p class="font-semibold">Optional swap</p>
+          Feeling more nature than palace? Swap this day for the Shidu river canyon trip (see Nature Escapes below).
+        </div>
+      </div>
+    </div>
+
+    <!-- Day 6 -->
+    <div class="relative">
+      <span class="absolute -left-8 top-1.5 w-3.5 h-3.5 rounded-full day-dot" style="background:var(--vermillion);"></span>
+      <div class="flex items-baseline gap-3 flex-wrap">
+        <span class="font-display text-lg font-semibold" style="color:var(--vermillion);">Day 6</span>
+        <span class="badge" style="color:var(--ink-soft);">Sun 1 Nov</span>
+        <h3 class="font-display text-xl font-semibold" style="color:var(--ink);">Market &amp; Departure <span class="cn-tag text-base font-normal" style="color:var(--vermillion);">潘家园</span></h3>
+      </div>
+      <div class="mt-3 grid md:grid-cols-3 gap-4">
+        <div class="rounded-xl bg-white/60 p-4 text-[13.5px] leading-relaxed card-lift" style="border:1px solid rgba(184,147,63,0.25); color:var(--ink-soft);">
+          <p class="font-semibold" style="color:var(--ink);">Morning</p>
+          Panjiayuan Antique Market — liveliest on Sundays, and today is one. Didi ~¥30–40.
+        </div>
+        <div class="rounded-xl bg-white/60 p-4 text-[13.5px] leading-relaxed card-lift" style="border:1px solid rgba(184,147,63,0.25); color:var(--ink-soft);">
+          <p class="font-semibold" style="color:var(--ink);">Midday</p>
+          Farewell duck at Quanjude's historic Qianmen flagship (est. 1864), then last-minute shopping on Wangfujing.
+        </div>
+        <div class="rounded-xl p-4 text-[13.5px] leading-relaxed" style="background:var(--vermillion); color:var(--paper);">
+          <p class="font-semibold">Departure</p>
+          Didi to PEK Airport, ~¥110–150, allow 60–75 min with traffic.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7 DAY -->
+  <div id="itin-seven" class="mt-10 relative pl-8 hidden">
+    <div class="absolute left-[7px] top-2 bottom-2 w-[3px] day-rail rounded-full"></div>
+
+    <!-- Day 1 -->
+    <div class="relative pb-9">
+      <span class="absolute -left-8 top-1.5 w-3.5 h-3.5 rounded-full day-dot" style="background:var(--vermillion);"></span>
+      <div class="flex items-baseline gap-3 flex-wrap">
+        <span class="font-display text-lg font-semibold" style="color:var(--vermillion);">Day 1</span>
+        <span class="badge" style="color:var(--ink-soft);">Tue 27 Oct</span>
+        <h3 class="font-display text-xl font-semibold" style="color:var(--ink);">Arrival &amp; Wangfujing <span class="cn-tag text-base font-normal" style="color:var(--vermillion);">王府井</span></h3>
+      </div>
+      <div class="mt-3 grid md:grid-cols-3 gap-4">
+        <div class="rounded-xl bg-white/60 p-4 text-[13.5px] leading-relaxed card-lift" style="border:1px solid rgba(184,147,63,0.25); color:var(--ink-soft);">
+          <p class="font-semibold" style="color:var(--ink);">Afternoon</p>
+          Land at PEK, Didi to the Waldorf Astoria (~¥110–150, 45–60 min), check in and rest.
+        </div>
+        <div class="rounded-xl bg-white/60 p-4 text-[13.5px] leading-relaxed card-lift" style="border:1px solid rgba(184,147,63,0.25); color:var(--ink-soft);">
+          <p class="font-semibold" style="color:var(--ink);">Evening</p>
+          Walk Wangfujing Snack Street, easy dinner, early night.
+        </div>
+        <div class="rounded-xl p-4 text-[13.5px] leading-relaxed" style="background:var(--jade-soft); color:var(--jade);">
+          <p class="font-semibold">Tip</p>
+          Set up Didi and save your hotel address in Chinese before landing.
+        </div>
+      </div>
+    </div>
+
+    <!-- Day 2 -->
+    <div class="relative pb-9">
+      <span class="absolute -left-8 top-1.5 w-3.5 h-3.5 rounded-full day-dot" style="background:var(--vermillion);"></span>
+      <div class="flex items-baseline gap-3 flex-wrap">
+        <span class="font-display text-lg font-semibold" style="color:var(--vermillion);">Day 2</span>
+        <span class="badge" style="color:var(--ink-soft);">Wed 28 Oct</span>
+        <h3 class="font-display text-xl font-semibold" style="color:var(--ink);">Imperial Beijing</h3>
+      </div>
+      <div class="mt-3 grid md:grid-cols-3 gap-4">
+        <div class="rounded-xl bg-white/60 p-4 text-[13.5px] leading-relaxed card-lift" style="border:1px solid rgba(184,147,63,0.25); color:var(--ink-soft);">
+          <p class="font-semibold" style="color:var(--ink);">Morning</p>
+          Forbidden City (3–4 hrs) — book exactly 10 days ahead with your passport number.
+        </div>
+        <div class="rounded-xl bg-white/60 p-4 text-[13.5px] leading-relaxed card-lift" style="border:1px solid rgba(184,147,63,0.25); color:var(--ink-soft);">
+          <p class="font-semibold" style="color:var(--ink);">Afternoon</p>
+          Tiananmen Square + National Museum, then Jingshan Park at sunset.
+        </div>
+        <div class="rounded-xl p-4 text-[13.5px] leading-relaxed" style="background:var(--vermillion); color:var(--paper);">
+          <p class="font-semibold">🦆 Dinner — Peking Duck</p>
+          Siji Minfu, Forbidden City East Gate branch. Didi ~¥15–20.
+        </div>
+      </div>
+    </div>
+
+    <!-- Day 3 -->
+    <div class="relative pb-9">
+      <span class="absolute -left-8 top-1.5 w-3.5 h-3.5 rounded-full day-dot" style="background:var(--jade);"></span>
+      <div class="flex items-baseline gap-3 flex-wrap">
+        <span class="font-display text-lg font-semibold" style="color:var(--vermillion);">Day 3</span>
+        <span class="badge" style="color:var(--ink-soft);">Thu 29 Oct</span>
+        <h3 class="font-display text-xl font-semibold" style="color:var(--ink);">Great Wall Day Trip <span class="cn-tag text-base font-normal" style="color:var(--vermillion);">长城</span></h3>
+        <span class="badge px-2 py-0.5 rounded-full" style="background:var(--jade-soft); color:var(--jade);">Mountains</span>
+      </div>
+      <div class="mt-3 grid md:grid-cols-3 gap-4">
+        <div class="rounded-xl bg-white/60 p-4 text-[13.5px] leading-relaxed card-lift" style="border:1px solid rgba(184,147,63,0.25); color:var(--ink-soft);">
+          <p class="font-semibold" style="color:var(--ink);">Morning</p>
+          Didi to Qinghe Station (~¥65–90), 19-min high-speed train to Badaling Great Wall Station.
+        </div>
+        <div class="rounded-xl bg-white/60 p-4 text-[13.5px] leading-relaxed card-lift" style="border:1px solid rgba(184,147,63,0.25); color:var(--ink-soft);">
+          <p class="font-semibold" style="color:var(--ink);">Afternoon</p>
+          A relaxed, unhurried walk of the Badaling wall — no need to rush back for a second stop today. Train + Didi home.
+        </div>
+        <div class="rounded-xl p-4 text-[13.5px] leading-relaxed" style="background:var(--vermillion); color:var(--paper);">
+          <p class="font-semibold">Dinner</p>
+          Ghost Street (Guijie) hotpot &amp; crayfish. Didi ~¥20–25.
+        </div>
+      </div>
+    </div>
+
+    <!-- Day 4 -->
+    <div class="relative pb-9">
+      <span class="absolute -left-8 top-1.5 w-3.5 h-3.5 rounded-full day-dot" style="background:var(--jade);"></span>
+      <div class="flex items-baseline gap-3 flex-wrap">
+        <span class="font-display text-lg font-semibold" style="color:var(--vermillion);">Day 4</span>
+        <span class="badge" style="color:var(--ink-soft);">Fri 30 Oct</span>
+        <h3 class="font-display text-xl font-semibold" style="color:var(--ink);">Longqing Gorge <span class="cn-tag text-base font-normal" style="color:var(--vermillion);">龙庆峡</span></h3>
+        <span class="badge px-2 py-0.5 rounded-full" style="background:var(--jade-soft); color:var(--jade);">Mountains &amp; Lake</span>
+      </div>
+      <div class="mt-3 grid md:grid-cols-3 gap-4">
+        <div class="rounded-xl bg-white/60 p-4 text-[13.5px] leading-relaxed card-lift" style="border:1px solid rgba(184,147,63,0.25); color:var(--ink-soft);">
+          <p class="font-semibold" style="color:var(--ink);">Morning</p>
+          Same rail line as yesterday, one stop further — Didi to Qinghe (~¥65–90), HSR to Yanqing Station (~30–40 min).
+        </div>
+        <div class="rounded-xl bg-white/60 p-4 text-[13.5px] leading-relaxed card-lift" style="border:1px solid rgba(184,147,63,0.25); color:var(--ink-soft);">
+          <p class="font-semibold" style="color:var(--ink);">Afternoon</p>
+          Local taxi to Longqing Gorge (~15 min), a dramatic lake-in-a-canyon known as "Little Guilin of the North." Cable car for the full view.
+        </div>
+        <div class="rounded-xl p-4 text-[13.5px] leading-relaxed" style="background:var(--jade-soft); color:var(--jade);">
+          <p class="font-semibold">Quieter than Badaling</p>
+          Far fewer tour buses — good day to slow down.
+        </div>
+      </div>
+    </div>
+
+    <!-- Day 5 -->
+    <div class="relative pb-9">
+      <span class="absolute -left-8 top-1.5 w-3.5 h-3.5 rounded-full day-dot" style="background:var(--vermillion);"></span>
+      <div class="flex items-baseline gap-3 flex-wrap">
+        <span class="font-display text-lg font-semibold" style="color:var(--vermillion);">Day 5</span>
+        <span class="badge" style="color:var(--ink-soft);">Sat 31 Oct</span>
+        <h3 class="font-display text-xl font-semibold" style="color:var(--ink);">Summer Palace &amp; Lama Temple <span class="cn-tag text-base font-normal" style="color:var(--vermillion);">颐和园 · 雍和宫</span></h3>
+      </div>
+      <div class="mt-3 grid md:grid-cols-3 gap-4">
+        <div class="rounded-xl bg-white/60 p-4 text-[13.5px] leading-relaxed card-lift" style="border:1px solid rgba(184,147,63,0.25); color:var(--ink-soft);">
+          <p class="font-semibold" style="color:var(--ink);">Morning</p>
+          Summer Palace — Kunming Lake, Long Corridor, Longevity Hill. Didi ~¥60–85.
+        </div>
+        <div class="rounded-xl bg-white/60 p-4 text-[13.5px] leading-relaxed card-lift" style="border:1px solid rgba(184,147,63,0.25); color:var(--ink-soft);">
+          <p class="font-semibold" style="color:var(--ink);">Afternoon</p>
+          Old Summer Palace ruins next door, then Lama Temple (Yonghegong) and Confucius Temple on the way back into town.
+        </div>
+        <div class="rounded-xl p-4 text-[13.5px] leading-relaxed" style="background:var(--vermillion); color:var(--paper);">
+          <p class="font-semibold">🦆 Dinner — Peking Duck</p>
+          Da Dong (modern, crispiest skin) — Wangfujing branch.
+        </div>
+      </div>
+    </div>
+
+    <!-- Day 6 -->
+    <div class="relative pb-9">
+      <span class="absolute -left-8 top-1.5 w-3.5 h-3.5 rounded-full day-dot" style="background:var(--vermillion);"></span>
+      <div class="flex items-baseline gap-3 flex-wrap">
+        <span class="font-display text-lg font-semibold" style="color:var(--vermillion);">Day 6</span>
+        <span class="badge" style="color:var(--ink-soft);">Sun 1 Nov</span>
+        <h3 class="font-display text-xl font-semibold" style="color:var(--ink);">Market, Temple &amp; Hutongs <span class="cn-tag text-base font-normal" style="color:var(--vermillion);">潘家园</span></h3>
+      </div>
+      <div class="mt-3 grid md:grid-cols-3 gap-4">
+        <div class="rounded-xl bg-white/60 p-4 text-[13.5px] leading-relaxed card-lift" style="border:1px solid rgba(184,147,63,0.25); color:var(--ink-soft);">
+          <p class="font-semibold" style="color:var(--ink);">Morning</p>
+          Panjiayuan Antique Market — liveliest on Sundays, and today is one. Then Temple of Heaven.
+        </div>
+        <div class="rounded-xl bg-white/60 p-4 text-[13.5px] leading-relaxed card-lift" style="border:1px solid rgba(184,147,63,0.25); color:var(--ink-soft);">
+          <p class="font-semibold" style="color:var(--ink);">Afternoon</p>
+          Nanluoguxiang, rickshaw or bike loop round Houhai, Drum &amp; Bell Tower.
+        </div>
+        <div class="rounded-xl p-4 text-[13.5px] leading-relaxed" style="background:var(--jade-soft); color:var(--jade);">
+          <p class="font-semibold">Optional add-on</p>
+          Energetic? 798 Art District is a further ~30 min by Didi (~¥45–60) for an evening gallery wander.
+        </div>
+      </div>
+    </div>
+
+    <!-- Day 7 -->
+    <div class="relative">
+      <span class="absolute -left-8 top-1.5 w-3.5 h-3.5 rounded-full day-dot" style="background:var(--jade);"></span>
+      <div class="flex items-baseline gap-3 flex-wrap">
+        <span class="font-display text-lg font-semibold" style="color:var(--vermillion);">Day 7</span>
+        <span class="badge" style="color:var(--ink-soft);">Mon 2 Nov</span>
+        <h3 class="font-display text-xl font-semibold" style="color:var(--ink);">River Canyon &amp; Departure <span class="cn-tag text-base font-normal" style="color:var(--vermillion);">十渡</span></h3>
+        <span class="badge px-2 py-0.5 rounded-full" style="background:var(--jade-soft); color:var(--jade);">River</span>
+      </div>
+      <div class="mt-3 grid md:grid-cols-3 gap-4">
+        <div class="rounded-xl bg-white/60 p-4 text-[13.5px] leading-relaxed card-lift" style="border:1px solid rgba(184,147,63,0.25); color:var(--ink-soft);">
+          <p class="font-semibold" style="color:var(--ink);">Early Morning</p>
+          Didi to Beijing West Station (~¥35–45), slow train to Shidu ("Ten Ferries," ~1.5 hrs) for karst river-canyon scenery along the Juma River.
+        </div>
+        <div class="rounded-xl bg-white/60 p-4 text-[13.5px] leading-relaxed card-lift" style="border:1px solid rgba(184,147,63,0.25); color:var(--ink-soft);">
+          <p class="font-semibold" style="color:var(--ink);">Midday</p>
+          Head back by early afternoon. Farewell duck at Quanjude's Qianmen flagship, last-minute Wangfujing shopping.
+        </div>
+        <div class="rounded-xl p-4 text-[13.5px] leading-relaxed" style="background:var(--vermillion); color:var(--paper);">
+          <p class="font-semibold">Departure</p>
+          Didi to PEK Airport, ~¥110–150, allow 60–75 min.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="max-w-6xl mx-auto px-5 md:px-8"><div class="divider-cloud"></div></div>
+
+<!-- FOOD -->
+<section id="food" class="max-w-6xl mx-auto px-5 md:px-8 py-16 md:py-20">
+  <p class="badge" style="color:var(--jade);">On the Table</p>
+  <h2 class="font-display tight text-3xl md:text-4xl font-semibold mt-2" style="color:var(--ink);">Duck first, everything else after.</h2>
+
+  <div class="grid md:grid-cols-3 gap-5 mt-8">
+    <div class="rounded-2xl overflow-hidden card-lift" style="background:var(--vermillion); color:var(--paper);">
+      <div class="wiki-photo aspect-[4/3]" data-wiki="Peking duck" style="background:linear-gradient(135deg, var(--vermillion-dark), var(--vermillion));">
+        <img alt="Siji Minfu" />
+        <span class="fallback-char cn-tag text-4xl" style="color:var(--gold-soft);">四季民福</span>
+      </div>
+      <div class="p-6">
+        <p class="badge" style="color:var(--gold-soft);">Best Value / Most Authentic</p>
+        <h3 class="font-display text-xl font-semibold mt-1.5">Siji Minfu 四季民福</h3>
+        <p class="text-[13.5px] mt-1 opacity-80">Forbidden City East Gate branch</p>
+        <p class="mt-3 text-[14px] leading-relaxed opacity-90">The local favourite — great duck at reasonable prices, no tourist markup. Expect a wait on weekends; book ahead if you can.</p>
+        <a class="maps-link mt-4" style="color:var(--gold-soft);" href="https://www.google.com/maps/search/?api=1&query=Siji%20Minfu%20Forbidden%20City%20East%20Gate%2C%20Beijing" target="_blank" rel="noopener">📍 Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="rounded-2xl overflow-hidden card-lift bg-white/70" style="border:1px solid rgba(184,147,63,0.3);">
+      <div class="wiki-photo aspect-[4/3]" data-wiki="Da Dong Roast Duck Restaurant" style="background:linear-gradient(135deg, var(--gold-soft), var(--jade-soft));">
+        <img alt="Da Dong" />
+        <span class="fallback-char cn-tag text-4xl" style="color:var(--ink-soft);">大董</span>
+      </div>
+      <div class="p-6">
+        <p class="badge" style="color:var(--gold);">Modern &amp; Polished</p>
+        <h3 class="font-display text-xl font-semibold mt-1.5" style="color:var(--ink);">Da Dong 大董</h3>
+        <p class="text-[13.5px] mt-1" style="color:var(--ink-soft);">Wangfujing branch</p>
+        <p class="mt-3 text-[14px] leading-relaxed" style="color:var(--ink-soft);">Hung-oven roasting done with modern technique — the crispiest, leanest skin in the city, plated with fine-dining polish.</p>
+        <a class="maps-link mt-4" href="https://www.google.com/maps/search/?api=1&query=Da%20Dong%20Roast%20Duck%20Wangfujing%2C%20Beijing" target="_blank" rel="noopener">📍 Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="rounded-2xl overflow-hidden card-lift bg-white/70" style="border:1px solid rgba(184,147,63,0.3);">
+      <div class="wiki-photo aspect-[4/3]" data-wiki="Quanjude" style="background:linear-gradient(135deg, var(--gold-soft), var(--jade-soft));">
+        <img alt="Quanjude" />
+        <span class="fallback-char cn-tag text-4xl" style="color:var(--ink-soft);">全聚德</span>
+      </div>
+      <div class="p-6">
+        <p class="badge" style="color:var(--gold);">Historic Choice</p>
+        <h3 class="font-display text-xl font-semibold mt-1.5" style="color:var(--ink);">Quanjude 全聚德</h3>
+        <p class="text-[13.5px] mt-1" style="color:var(--ink-soft);">Qianmen flagship, est. 1864</p>
+        <p class="mt-3 text-[14px] leading-relaxed" style="color:var(--ink-soft);">The heritage brand — classic hanging-oven method, grand dining rooms. More touristy, still worth one visit for the history.</p>
+        <a class="maps-link mt-4" href="https://www.google.com/maps/search/?api=1&query=Quanjude%20Qianmen%2C%20Beijing" target="_blank" rel="noopener">📍 Open in Google Maps</a>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="font-display text-2xl font-semibold mt-14" style="color:var(--ink);">Beyond duck</h3>
+  <div class="grid md:grid-cols-2 gap-4 mt-6">
+    <div class="rounded-xl overflow-hidden bg-white/60 card-lift flex flex-col sm:flex-row" style="border:1px solid rgba(184,147,63,0.25);">
+      <div class="wiki-photo aspect-[4/3] sm:w-36 sm:aspect-square shrink-0" data-wiki="Guijie" style="background:linear-gradient(135deg, var(--gold-soft), var(--jade-soft));">
+        <img alt="Ghost Street" />
+        <span class="fallback-char cn-tag text-2xl" style="color:var(--ink-soft);">簋街</span>
+      </div>
+      <div class="p-5">
+        <div class="flex items-baseline gap-2 flex-wrap">
+          <p class="font-semibold text-[14.5px]" style="color:var(--ink);">Ghost Street, Dongzhimen</p>
+          <span class="cn-tag text-sm" style="color:var(--vermillion);">簋街</span>
+        </div>
+        <p class="text-[13.5px] mt-1 leading-relaxed" style="color:var(--ink-soft);">A kilometre of red lanterns and 24-hour restaurants — go for mala crayfish and hotpot. Didi ~¥20–25 from Wangfujing.</p>
+        <a class="maps-link mt-3" href="https://www.google.com/maps/search/?api=1&query=Guijie%20Ghost%20Street%20Dongzhimen%2C%20Beijing" target="_blank" rel="noopener">📍 Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="rounded-xl overflow-hidden bg-white/60 card-lift flex flex-col sm:flex-row" style="border:1px solid rgba(184,147,63,0.25);">
+      <div class="wiki-photo aspect-[4/3] sm:w-36 sm:aspect-square shrink-0" data-wiki="Jiumen Xiaochi" style="background:linear-gradient(135deg, var(--gold-soft), var(--jade-soft));">
+        <img alt="Jiumen Xiaochi" />
+        <span class="fallback-char cn-tag text-2xl" style="color:var(--ink-soft);">九门</span>
+      </div>
+      <div class="p-5">
+        <div class="flex items-baseline gap-2 flex-wrap">
+          <p class="font-semibold text-[14.5px]" style="color:var(--ink);">Jiumen Xiaochi, Houhai</p>
+          <span class="cn-tag text-sm" style="color:var(--vermillion);">九门小吃</span>
+        </div>
+        <p class="text-[13.5px] mt-1 leading-relaxed" style="color:var(--ink-soft);">An old-Beijing snack food court under one roof — zhajiangmian noodles, lu'rou huoshao, and (if you're brave) douzhir fermented mung bean drink.</p>
+        <a class="maps-link mt-3" href="https://www.google.com/maps/search/?api=1&query=Jiumen%20Xiaochi%20Houhai%2C%20Beijing" target="_blank" rel="noopener">📍 Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="rounded-xl overflow-hidden bg-white/60 card-lift flex flex-col sm:flex-row" style="border:1px solid rgba(184,147,63,0.25);">
+      <div class="wiki-photo aspect-[4/3] sm:w-36 sm:aspect-square shrink-0" data-wiki="Wangfujing" style="background:linear-gradient(135deg, var(--gold-soft), var(--jade-soft));">
+        <img alt="Wangfujing Snack Street" />
+        <span class="fallback-char cn-tag text-2xl" style="color:var(--ink-soft);">王府井</span>
+      </div>
+      <div class="p-5">
+        <div class="flex items-baseline gap-2 flex-wrap">
+          <p class="font-semibold text-[14.5px]" style="color:var(--ink);">Wangfujing Snack Street</p>
+          <span class="cn-tag text-sm" style="color:var(--vermillion);">王府井小吃街</span>
+        </div>
+        <p class="text-[13.5px] mt-1 leading-relaxed" style="color:var(--ink-soft);">Two minutes from the hotel — skewers, jianbing, and the famous (optional) scorpion-on-a-stick for the curious.</p>
+        <a class="maps-link mt-3" href="https://www.google.com/maps/search/?api=1&query=Wangfujing%20Snack%20Street%2C%20Beijing" target="_blank" rel="noopener">📍 Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="rounded-xl overflow-hidden bg-white/60 card-lift flex flex-col sm:flex-row" style="border:1px solid rgba(184,147,63,0.25);">
+      <div class="wiki-photo aspect-[4/3] sm:w-36 sm:aspect-square shrink-0" data-wiki="Nanluoguxiang" style="background:linear-gradient(135deg, var(--gold-soft), var(--jade-soft));">
+        <img alt="Nanluoguxiang cafés" />
+        <span class="fallback-char cn-tag text-2xl" style="color:var(--ink-soft);">南锣</span>
+      </div>
+      <div class="p-5">
+        <div class="flex items-baseline gap-2 flex-wrap">
+          <p class="font-semibold text-[14.5px]" style="color:var(--ink);">Nanluoguxiang cafés</p>
+          <span class="cn-tag text-sm" style="color:var(--vermillion);">南锣鼓巷</span>
+        </div>
+        <p class="text-[13.5px] mt-1 leading-relaxed" style="color:var(--ink-soft);">Good spot to break up a hutong walk with coffee, dessert, or a light lunch between sights.</p>
+        <a class="maps-link mt-3" href="https://www.google.com/maps/search/?api=1&query=Nanluoguxiang%2C%20Beijing" target="_blank" rel="noopener">📍 Open in Google Maps</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="max-w-6xl mx-auto px-5 md:px-8"><div class="divider-cloud"></div></div>
+
+<!-- NATURE ESCAPES -->
+<section id="nature" class="max-w-6xl mx-auto px-5 md:px-8 py-16 md:py-20">
+  <p class="badge" style="color:var(--jade);">Out of the City</p>
+  <h2 class="font-display tight text-3xl md:text-4xl font-semibold mt-2" style="color:var(--ink);">Mountains and rivers, 1–2 hours away.</h2>
+  <p class="mt-3 max-w-xl text-[14.5px] leading-relaxed" style="color:var(--ink-soft);">
+    All three are reachable by train, not just tour bus — genuinely relaxing days rather than a scrum for a parking spot.
+  </p>
+
+  <div class="grid md:grid-cols-3 gap-5 mt-8">
+    <div class="rounded-2xl overflow-hidden bg-white/70 card-lift" style="border:1px solid rgba(184,147,63,0.3);">
+      <div class="wiki-photo aspect-[4/3]" data-wiki="Badaling" style="background:linear-gradient(135deg, var(--gold-soft), var(--jade-soft));">
+        <img alt="Badaling Great Wall" />
+        <span class="fallback-char cn-tag text-3xl" style="color:var(--ink-soft);">八达岭</span>
+      </div>
+      <div class="p-6">
+        <span class="badge px-2.5 py-1 rounded-full" style="background:var(--jade-soft); color:var(--jade);">Mountains</span>
+        <div class="flex items-baseline gap-2 flex-wrap mt-3">
+          <h3 class="font-display text-xl font-semibold" style="color:var(--ink);">Badaling Great Wall</h3>
+          <span class="cn-tag text-base" style="color:var(--vermillion);">八达岭长城</span>
+        </div>
+        <p class="mt-3 text-[14px] leading-relaxed" style="color:var(--ink-soft);">The most restored, most dramatic stretch of wall, snaking over forested ridgelines. Badaling Great Wall Station is the world's deepest high-speed rail station.</p>
+        <div class="mt-4 pt-4 text-[13px] flex justify-between" style="border-top:1px solid rgba(184,147,63,0.3); color:var(--ink-soft);">
+          <span>🚄 19 min from Qinghe</span>
+          <span>Used in both itineraries</span>
+        </div>
+        <a class="maps-link mt-3" href="https://www.google.com/maps/search/?api=1&query=Badaling%20Great%20Wall" target="_blank" rel="noopener">📍 Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="rounded-2xl overflow-hidden bg-white/70 card-lift" style="border:1px solid rgba(184,147,63,0.3);">
+      <div class="wiki-photo aspect-[4/3]" data-wiki="Longqing Gorge" style="background:linear-gradient(135deg, var(--gold-soft), var(--jade-soft));">
+        <img alt="Longqing Gorge" />
+        <span class="fallback-char cn-tag text-3xl" style="color:var(--ink-soft);">龙庆峡</span>
+      </div>
+      <div class="p-6">
+        <span class="badge px-2.5 py-1 rounded-full" style="background:var(--jade-soft); color:var(--jade);">Mountains &amp; Lake</span>
+        <div class="flex items-baseline gap-2 flex-wrap mt-3">
+          <h3 class="font-display text-xl font-semibold" style="color:var(--ink);">Longqing Gorge</h3>
+          <span class="cn-tag text-base" style="color:var(--vermillion);">龙庆峡</span>
+        </div>
+        <p class="mt-3 text-[14px] leading-relaxed" style="color:var(--ink-soft);">A dammed lake threading through a sheer rock canyon, nicknamed "Little Guilin of the North." Cable car up for the full valley view; far fewer tour groups than Badaling.</p>
+        <div class="mt-4 pt-4 text-[13px] flex justify-between" style="border-top:1px solid rgba(184,147,63,0.3); color:var(--ink-soft);">
+          <span>🚄 ~35 min from Qinghe</span>
+          <span>7-day itinerary only</span>
+        </div>
+        <a class="maps-link mt-3" href="https://www.google.com/maps/search/?api=1&query=Longqing%20Gorge%2C%20Yanqing%2C%20Beijing" target="_blank" rel="noopener">📍 Open in Google Maps</a>
+      </div>
+    </div>
+    <div class="rounded-2xl overflow-hidden bg-white/70 card-lift" style="border:1px solid rgba(184,147,63,0.3);">
+      <div class="wiki-photo aspect-[4/3]" data-wiki="Shidu, Beijing" style="background:linear-gradient(135deg, var(--gold-soft), var(--jade-soft));">
+        <img alt="Shidu" />
+        <span class="fallback-char cn-tag text-3xl" style="color:var(--ink-soft);">十渡</span>
+      </div>
+      <div class="p-6">
+        <span class="badge px-2.5 py-1 rounded-full" style="background:var(--jade-soft); color:var(--jade);">River Canyon</span>
+        <div class="flex items-baseline gap-2 flex-wrap mt-3">
+          <h3 class="font-display text-xl font-semibold" style="color:var(--ink);">Shidu (Ten Ferries)</h3>
+          <span class="cn-tag text-base" style="color:var(--vermillion);">十渡</span>
+        </div>
+        <p class="mt-3 text-[14px] leading-relaxed" style="color:var(--ink-soft);">Karst cliffs along the Juma River — Beijing's own "Little Guilin," with rafting and a zipline for the adventurous. Slow, cheap local train (~¥6.5).</p>
+        <div class="mt-4 pt-4 text-[13px] flex justify-between" style="border-top:1px solid rgba(184,147,63,0.3); color:var(--ink-soft);">
+          <span>🚄 ~1.5 hrs from Beijing West</span>
+          <span>7-day itinerary / 6-day swap</span>
+        </div>
+        <a class="maps-link mt-3" href="https://www.google.com/maps/search/?api=1&query=Shidu%20Scenic%20Area%2C%20Fangshan%2C%20Beijing" target="_blank" rel="noopener">📍 Open in Google Maps</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="max-w-6xl mx-auto px-5 md:px-8"><div class="divider-cloud"></div></div>
+
+<!-- FARES -->
+<section id="fares" class="max-w-6xl mx-auto px-5 md:px-8 py-16 md:py-20">
+  <p class="badge" style="color:var(--jade);">Getting Around</p>
+  <h2 class="font-display tight text-3xl md:text-4xl font-semibold mt-2" style="color:var(--ink);">Didi cheat sheet, from the hotel.</h2>
+  <p class="mt-3 max-w-xl text-[14.5px] leading-relaxed" style="color:var(--ink-soft);">
+    Didi Express runs roughly ¥13 base + ¥1.45/km + ¥0.40/min in Beijing. Ranges below account for traffic and mild surge — treat as planning estimates, not quotes.
+  </p>
+
+  <div class="mt-8 rounded-2xl overflow-hidden bg-white/70 card-lift" style="border:1px solid rgba(184,147,63,0.3);">
+    <table class="fare-table w-full text-[13.5px]">
+      <thead>
+        <tr class="text-left" style="background:var(--paper-alt);">
+          <th class="px-5 py-3 font-semibold" style="color:var(--ink);">Route from Waldorf Astoria / Wangfujing</th>
+          <th class="px-5 py-3 font-semibold" style="color:var(--ink);">Distance</th>
+          <th class="px-5 py-3 font-semibold" style="color:var(--ink);">Est. fare</th>
+        </tr>
+      </thead>
+      <tbody style="color:var(--ink-soft);">
+        <tr><td class="px-5 py-3">Forbidden City / Tiananmen Square <span class="cn-tag" style="color:var(--vermillion);">故宫 · 天安门</span> <a class="maps-link ml-1" href="https://www.google.com/maps/search/?api=1&query=Forbidden%20City%2C%20Beijing" target="_blank" rel="noopener">📍</a></td><td class="px-5 py-3">~2 km</td><td class="px-5 py-3">¥15–20</td></tr>
+        <tr><td class="px-5 py-3">Temple of Heaven <span class="cn-tag" style="color:var(--vermillion);">天坛</span> <a class="maps-link ml-1" href="https://www.google.com/maps/search/?api=1&query=Temple%20of%20Heaven%2C%20Beijing" target="_blank" rel="noopener">📍</a></td><td class="px-5 py-3">~5 km</td><td class="px-5 py-3">¥20–25</td></tr>
+        <tr><td class="px-5 py-3">Nanluoguxiang / Houhai / Drum &amp; Bell Tower <span class="cn-tag" style="color:var(--vermillion);">南锣鼓巷 · 后海 · 鼓楼</span> <a class="maps-link ml-1" href="https://www.google.com/maps/search/?api=1&query=Nanluoguxiang%2C%20Beijing" target="_blank" rel="noopener">📍</a></td><td class="px-5 py-3">~3.5 km</td><td class="px-5 py-3">¥18–25</td></tr>
+        <tr><td class="px-5 py-3">Lama Temple / Confucius Temple <span class="cn-tag" style="color:var(--vermillion);">雍和宫 · 孔庙</span> <a class="maps-link ml-1" href="https://www.google.com/maps/search/?api=1&query=Lama%20Temple%20Yonghegong%2C%20Beijing" target="_blank" rel="noopener">📍</a></td><td class="px-5 py-3">~4.5 km</td><td class="px-5 py-3">¥20–28</td></tr>
+        <tr><td class="px-5 py-3">Ghost Street (Dongzhimen) <span class="cn-tag" style="color:var(--vermillion);">簋街</span> <a class="maps-link ml-1" href="https://www.google.com/maps/search/?api=1&query=Guijie%20Ghost%20Street%20Dongzhimen%2C%20Beijing" target="_blank" rel="noopener">📍</a></td><td class="px-5 py-3">~4 km</td><td class="px-5 py-3">¥20–25</td></tr>
+        <tr><td class="px-5 py-3">Summer Palace / Old Summer Palace <span class="cn-tag" style="color:var(--vermillion);">颐和园 · 圆明园</span> <a class="maps-link ml-1" href="https://www.google.com/maps/search/?api=1&query=Summer%20Palace%2C%20Beijing" target="_blank" rel="noopener">📍</a></td><td class="px-5 py-3">~20 km</td><td class="px-5 py-3">¥60–85</td></tr>
+        <tr><td class="px-5 py-3">798 Art District <span class="cn-tag" style="color:var(--vermillion);">798艺术区</span> <a class="maps-link ml-1" href="https://www.google.com/maps/search/?api=1&query=798%20Art%20District%2C%20Beijing" target="_blank" rel="noopener">📍</a></td><td class="px-5 py-3">~12 km</td><td class="px-5 py-3">¥45–60</td></tr>
+        <tr><td class="px-5 py-3">Panjiayuan Antique Market <span class="cn-tag" style="color:var(--vermillion);">潘家园</span> <a class="maps-link ml-1" href="https://www.google.com/maps/search/?api=1&query=Panjiayuan%20Antique%20Market%2C%20Beijing" target="_blank" rel="noopener">📍</a></td><td class="px-5 py-3">~7 km</td><td class="px-5 py-3">¥30–40</td></tr>
+        <tr><td class="px-5 py-3">Qinghe Railway Station (Great Wall / Yanqing trains) <span class="cn-tag" style="color:var(--vermillion);">清河站</span> <a class="maps-link ml-1" href="https://www.google.com/maps/search/?api=1&query=Qinghe%20Railway%20Station%2C%20Beijing" target="_blank" rel="noopener">📍</a></td><td class="px-5 py-3">~20 km</td><td class="px-5 py-3">¥65–90</td></tr>
+        <tr><td class="px-5 py-3">Beijing West Railway Station (Shidu train) <span class="cn-tag" style="color:var(--vermillion);">北京西站</span> <a class="maps-link ml-1" href="https://www.google.com/maps/search/?api=1&query=Beijing%20West%20Railway%20Station" target="_blank" rel="noopener">📍</a></td><td class="px-5 py-3">~9 km</td><td class="px-5 py-3">¥35–45</td></tr>
+        <tr><td class="px-5 py-3">Capital Airport (PEK) <span class="cn-tag" style="color:var(--vermillion);">首都国际机场</span> <a class="maps-link ml-1" href="https://www.google.com/maps/search/?api=1&query=Beijing%20Capital%20International%20Airport" target="_blank" rel="noopener">📍</a></td><td class="px-5 py-3">~28 km</td><td class="px-5 py-3">¥110–150</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="max-w-6xl mx-auto px-5 md:px-8"><div class="divider-cloud"></div></div>
+
+<!-- TIPS -->
+<section id="tips" class="max-w-6xl mx-auto px-5 md:px-8 py-16 md:py-20">
+  <p class="badge" style="color:var(--jade);">Before You Go</p>
+  <h2 class="font-display tight text-3xl md:text-4xl font-semibold mt-2" style="color:var(--ink);">Practical notes.</h2>
+
+  <div class="grid md:grid-cols-2 gap-4 mt-8">
+    <div class="rounded-xl p-5 bg-white/60 card-lift" style="border:1px solid rgba(184,147,63,0.25);">
+      <p class="font-semibold text-[14.5px]" style="color:var(--ink);">🎫 Book the Forbidden City exactly 10 days ahead</p>
+      <p class="text-[13.5px] mt-1 leading-relaxed" style="color:var(--ink-soft);">Tickets release on a rolling 10-day window and daily quotas sell out — book on the official site with your passport number as soon as the date opens.</p>
+    </div>
+    <div class="rounded-xl p-5 bg-white/60 card-lift" style="border:1px solid rgba(184,147,63,0.25);">
+      <p class="font-semibold text-[14.5px]" style="color:var(--ink);">🌦️ Late-October weather</p>
+      <p class="text-[13.5px] mt-1 leading-relaxed" style="color:var(--ink-soft);">Crisp and clear, roughly 8–19°C. Pack layers and a light jacket for evenings and the Great Wall.</p>
+    </div>
+    <div class="rounded-xl p-5 bg-white/60 card-lift" style="border:1px solid rgba(184,147,63,0.25);">
+      <p class="font-semibold text-[14.5px]" style="color:var(--ink);">📱 Didi &amp; apps</p>
+      <p class="text-[13.5px] mt-1 leading-relaxed" style="color:var(--ink-soft);">Didi's app now has an English interface and accepts most international cards. Download an offline map and translation app, and consider an eSIM or VPN — Google services are blocked.</p>
+    </div>
+    <div class="rounded-xl p-5 bg-white/60 card-lift" style="border:1px solid rgba(184,147,63,0.25);">
+      <p class="font-semibold text-[14.5px]" style="color:var(--ink);">💴 Tipping</p>
+      <p class="text-[13.5px] mt-1 leading-relaxed" style="color:var(--ink-soft);">Not customary in Beijing restaurants, taxis, or hotels — no need to add anything on top.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="max-w-6xl mx-auto px-5 md:px-8 py-10 text-center">
+  <p class="font-cn text-2xl" style="color:var(--vermillion);">一路顺风</p>
+  <p class="text-[13px] mt-2" style="color:var(--ink-soft);">Safe travels — see you in Beijing, 27 October.</p>
+</footer>
+
+<script>
+  function showItinerary(which){
+    const six = document.getElementById('itin-six');
+    const seven = document.getElementById('itin-seven');
+    const btns = document.querySelectorAll('.tab-btn');
+    if(which === 'six'){
+      six.classList.remove('hidden');
+      seven.classList.add('hidden');
+    } else {
+      seven.classList.remove('hidden');
+      six.classList.add('hidden');
+    }
+    btns.forEach(b => b.setAttribute('data-active', b.dataset.tab === which ? 'true' : 'false'));
+  }
+
+  // Loads a real photo for each place/food/hotel card from Wikipedia's public
+  // REST API (no hand-picked hotlinks). If an article or image isn't found,
+  // the decorative gradient + Chinese character fallback stays visible.
+  async function loadWikiPhotos(){
+    const nodes = document.querySelectorAll('.wiki-photo[data-wiki]');
+    await Promise.all(Array.from(nodes).map(async (node) => {
+      const title = node.getAttribute('data-wiki');
+      try {
+        const res = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title), {
+          headers: { 'Accept': 'application/json' }
+        });
+        if(!res.ok) return;
+        const data = await res.json();
+        const src = (data.originalimage && data.originalimage.source) || (data.thumbnail && data.thumbnail.source);
+        if(!src) return;
+        const img = node.querySelector('img');
+        img.onload = () => node.classList.add('loaded');
+        img.src = src;
+      } catch (e) {
+        // offline or blocked — fallback stays visible
+      }
+    }));
+  }
+  document.addEventListener('DOMContentLoaded', loadWikiPhotos);
+</script>
+
+</body>
+</html>
