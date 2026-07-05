@@ -4,7 +4,7 @@
     {
       "name": "beijing-trip",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "3000", "--directory", "Beijing Trip"],
+      "runtimeArgs": ["-m", "http.server", "3000", "--directory", "."],
       "port": 3000
     }
   ]
